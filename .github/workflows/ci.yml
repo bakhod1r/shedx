@@ -23,6 +23,8 @@ jobs:
           - adapter/grpc
           - adapter/iris
           - adapter/beego
+          - adapter/prometheus
+          - adapter/otel
         go: ["min", "stable"]
     defaults:
       run:

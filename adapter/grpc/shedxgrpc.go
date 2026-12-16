@@ -17,28 +17,36 @@ type config struct {
 	shedCode   codes.Code
 	classifier func(err error) shedx.Outcome
 	skip       func(ctx context.Context, fullMethod string) bool
+
+	prioritySet bool // WithPriorityFunc was applied
 }
 
 // Option configures an interceptor.
 type Option func(*config)
 
 // WithPriorityFunc ranks a call from its context and full method name.
-// Default: every call is shedx.PriorityNormal. A nil f is ignored.
+// Applies to both server and client interceptors. Default on the server:
+// every call is shedx.PriorityNormal. Default on the client: the priority
+// already on the context (shedx.PriorityFrom). A nil f is ignored.
 func WithPriorityFunc(f func(ctx context.Context, fullMethod string) shedx.Priority) Option {
 	return func(c *config) {
 		if f != nil {
 			c.priority = f
+			c.prioritySet = true
 		}
 	}
 }
 
 // WithShedCode sets the status code returned for a shed call.
+// Applies to both server and client interceptors; on the client it is the
+// code of the error returned locally, without invoking the call.
 // Default: codes.ResourceExhausted.
 func WithShedCode(c codes.Code) Option {
 	return func(cfg *config) { cfg.shedCode = c }
 }
 
-// WithClassifier maps the handler's error to an Outcome. Default: ClassifyError.
+// WithClassifier maps the handler's (server) or the call's (client) error to an
+// Outcome. Applies to both. Default: ClassifyError.
 // A nil f is ignored.
 func WithClassifier(f func(err error) shedx.Outcome) Option {
 	return func(c *config) {
@@ -48,7 +56,8 @@ func WithClassifier(f func(err error) shedx.Outcome) Option {
 	}
 }
 
-// WithSkip exempts calls (for example health checks) from shedding.
+// WithSkip exempts calls (for example health checks) from shedding. Applies to
+// both server and client interceptors.
 // A nil f is ignored.
 func WithSkip(f func(ctx context.Context, fullMethod string) bool) Option {
 	return func(c *config) {

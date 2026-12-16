@@ -19,3 +19,6 @@ go.work.sum
 *.swp
 *~
 .DS_Store
+
+# Local tooling output
+.playwright-mcp/

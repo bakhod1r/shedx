@@ -17,3 +17,11 @@ All notable changes to this project are recorded here. The format follows
   `ParsePriority` and `RetryAfterSeconds` helpers.
 - Adapters as separate modules: `adapter/gin`, `adapter/echo`, `adapter/fiber`,
   `adapter/fasthttp`, `adapter/grpc`, `adapter/iris`, `adapter/beego`.
+- `Observe` and `Hooks` (`OnAdmit`, `OnShed`, `OnCancel`, `OnDone`) for any
+  Shedder.
+- `Chain` to require admission by several limiters, and `NewKeyed` for one
+  limiter per key (tenant, user, route) with an LRU cap.
+- `Transport`: an `http.RoundTripper` that limits outgoing calls.
+- gRPC client interceptors in `adapter/grpc`.
+- Metrics modules `adapter/prometheus` and `adapter/otel`.
+- Project page with an interactive simulator under `docs/`.

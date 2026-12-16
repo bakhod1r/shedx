@@ -22,13 +22,33 @@ srv := grpc.NewServer(
 
 Frameworks built on grpc-go that accept standard server interceptors, such as go-zero (zrpc) and Kratos, can use these interceptors too; see their documentation for how to register one.
 
+## Client
+
+Limit outgoing calls to a dependency. With an `Adaptive` limiter, the limit backs off when the dependency is overloaded (`ResourceExhausted`, `Unavailable`, `DeadlineExceeded` count as `Dropped`).
+
+```go
+lim := shedx.NewConcurrency(50) // or an Adaptive limiter
+conn, err := grpc.NewClient(target,
+	grpc.WithChainUnaryInterceptor(shedxgrpc.UnaryClientInterceptor(lim)),
+	grpc.WithChainStreamInterceptor(shedxgrpc.StreamClientInterceptor(lim)),
+)
+```
+
+A shed call returns `status.Error(code, err.Error())` locally (default `ResourceExhausted`) and never reaches the server. If the context is done while waiting, the error is `status.FromContextError`. The default priority is the one already on the context (`shedx.PriorityFrom(ctx)`).
+
+A client stream holds its slot until it ends: `RecvMsg` returns an error (`io.EOF` is a normal end), `Header` or `SendMsg` returns an error (`SendMsg` returning `io.EOF` does not end it; the status comes from `RecvMsg`), or the stream's context is done. Cancel the context or drain the stream, or the slot is held until the context ends. A panic in the invoker reports `Dropped` and continues.
+
+Options on the client: `WithClassifier`, `WithSkip`, `WithPriorityFunc`, `WithShedCode`. `MetadataPriority` reads incoming metadata, so it is for servers.
+
 ## Options
 
-- `WithPriorityFunc(f)`: rank a call from its context and full method name. Default: `shedx.PriorityNormal`.
-- `WithShedCode(c)`: status code for a shed call. Default: `codes.ResourceExhausted`.
+Each applies to both server and client interceptors unless noted.
+
+- `WithPriorityFunc(f)`: rank a call from its context and full method name. Default: `shedx.PriorityNormal` on the server, `shedx.PriorityFrom(ctx)` on the client.
+- `WithShedCode(c)`: status code for a shed call (on the client, returned locally). Default: `codes.ResourceExhausted`.
 - `WithClassifier(f)`: map handler error to `shedx.Outcome`. Default: `ClassifyError` (Canceled: Ignored; ResourceExhausted, Unavailable, DeadlineExceeded: Dropped; else Success).
 - `WithSkip(f)`: exempt calls (health checks) from shedding.
-- `MetadataPriority(key)`: priority func reading incoming metadata (`critical`, `high`, `normal`, `low`).
+- `MetadataPriority(key)` (server only): priority func reading incoming metadata (`critical`, `high`, `normal`, `low`).
 
 A stream holds its slot for the whole stream. A handler panic reports `Dropped` and the panic continues.
 

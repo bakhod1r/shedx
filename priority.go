@@ -152,16 +152,6 @@ func (s *PriorityShedder) dispatch() {
 	}
 }
 
-// blocked reports whether a waiter of level or more important is queued.
-func (s *PriorityShedder) blocked(level int) bool {
-	for i := 0; i <= level; i++ {
-		if s.lists[i].head != nil {
-			return true
-		}
-	}
-	return false
-}
-
 func (s *PriorityShedder) doneFunc() Done {
 	var once sync.Once
 	return func(Outcome) {
@@ -183,7 +173,10 @@ func (s *PriorityShedder) Acquire(ctx context.Context) (Done, error) {
 	lvl := prioLevel(PriorityFrom(ctx))
 
 	s.mu.Lock()
-	if s.canRun(lvl) && !s.blocked(lvl) {
+	// No queue check is needed here: dispatch runs on every Done, so a queued
+	// waiter of this level or a more important one means its effective limit,
+	// which is at least as large as this request's, is already reached.
+	if s.canRun(lvl) {
 		s.inflight++
 		s.admitted++
 		s.mu.Unlock()
