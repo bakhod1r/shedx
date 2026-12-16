@@ -31,13 +31,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: setup go (minimum from go.mod)
         if: matrix.go == 'min'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: ${{ matrix.dir }}/go.mod
           cache-dependency-path: ${{ matrix.dir }}/go.sum
       - name: setup go (stable)
         if: matrix.go == 'stable'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: stable
           cache-dependency-path: ${{ matrix.dir }}/go.sum
