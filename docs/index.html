@@ -9,23 +9,26 @@
 <meta property="og:title" content="shedx: load shedding for Go">
 <meta property="og:description" content="Reject the requests you cannot serve, so the ones you accept stay fast. Four strategies, one interface, zero dependencies.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23020617'/%3E%3Cpath d='M9 9l14 14M23 9L9 23' stroke='%23eab308' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:image" content="https://bakhod1r.github.io/shedx/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #020617; --surface: #0e1223; --surface-2: #1a1e2f; --border: #334155;
-  --fg: #f8fafc; --muted: #94a3b8; --accent: #eab308; --on-accent: #1c1500;
-  --ok: #34d399; --wait: #93c5fd; --shed: #f87171; --p-high: #a78bfa; --p-low: #64748b;
+  --fg: #f8fafc; --muted: #94a3b8; --accent: #2b9bff; --on-accent: #02101f;
+  --ok: #34d399; --wait: #93c5fd; --shed: #f87171; --p-crit: #facc15; --p-high: #c4b5fd; --p-low: #64748b;
   --ring: #ffffff;
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 :root[data-theme="light"] {
   --bg: #ffffff; --surface: #f8fafc; --surface-2: #eef2f7; --border: #cbd5e1;
-  --fg: #0f172a; --muted: #475569; --accent: #a16207; --on-accent: #ffffff;
-  --ok: #047857; --wait: #1d4ed8; --shed: #b91c1c; --p-high: #6d28d9; --p-low: #64748b;
+  --fg: #0f172a; --muted: #475569; --accent: #0b5ed7; --on-accent: #ffffff;
+  --ok: #047857; --wait: #3b82f6; --shed: #b91c1c; --p-crit: #a16207; --p-high: #6d28d9; --p-low: #64748b;
   --ring: #0f172a;
 }
 * { box-sizing: border-box; }
@@ -42,6 +45,19 @@ header.nav { position: sticky; top: 0; z-index: 10; background: var(--bg); borde
 .nav .wrap { display: flex; align-items: center; gap: 20px; min-height: 56px; }
 .brand { font: 700 18px var(--mono); color: var(--fg); text-decoration: none; }
 .brand span { color: var(--accent); }
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand img { width: 32px; height: 32px; }
+.only-light { display: none; }
+:root[data-theme="light"] .only-light { display: revert; }
+:root[data-theme="light"] .only-dark { display: none; }
+.hero .wrap { grid-template-columns: minmax(0, 1fr); }
+.hero-logo { display: none; }
+@media (min-width: 900px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr) 300px; column-gap: 48px; align-items: center; }
+  .hero .wrap > * { grid-column: 1; }
+  .hero-logo { display: block; grid-column: 2 !important; grid-row: 1 / span 5; }
+  .hero-logo img { width: 100%; height: auto; }
+}
 .nav nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
 .nav nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 12px 10px; }
 .nav nav a:hover { color: var(--fg); }
@@ -138,7 +154,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="shedx home">shed<span>x</span></a>
+    <a class="brand" href="#top" aria-label="shedx home">
+      <img class="only-dark" src="assets/mark-dark.png" alt="" width="32" height="32">
+      <img class="only-light" src="assets/mark.png" alt="" width="32" height="32">
+      <span style="color:inherit">shed<span>x</span></span>
+    </a>
     <nav aria-label="Sections">
       <a class="opt" href="#demo">Demo</a>
       <a href="#strategies">Strategies</a>
@@ -156,6 +176,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 <main id="main">
 <div class="hero" id="top">
   <div class="wrap">
+    <div class="hero-logo">
+      <img class="only-dark" src="assets/logo-dark.png" alt="shedx logo" width="720" height="615">
+      <img class="only-light" src="assets/logo.png" alt="shedx logo" width="720" height="615">
+    </div>
     <p class="kicker">Load shedding for Go</p>
     <h1>Reject what you cannot serve. Keep the rest fast.</h1>
     <p class="lead">An overloaded service that accepts everything slows down for everyone, then falls over. shedx decides per request whether to run it, hold it briefly, or refuse it at once, so the requests you do accept still meet their deadline.</p>
@@ -446,7 +470,7 @@ ctx = shedx.WithKey(ctx, tenantID)</code></pre>
   function readColors() {
     const s = getComputedStyle(root), v = n => s.getPropertyValue(n).trim();
     C = { fg: v('--fg'), muted: v('--muted'), border: v('--border'), ok: v('--ok'), wait: v('--wait'),
-          shed: v('--shed'), accent: v('--accent'), high: v('--p-high'), low: v('--p-low'), surface2: v('--surface-2') };
+          shed: v('--shed'), accent: v('--accent'), crit: v('--p-crit'), high: v('--p-high'), low: v('--p-low'), surface2: v('--surface-2') };
     drawLegend();
   }
   let W = 0, H = 0;
@@ -524,7 +548,7 @@ ctx = shedx.WithKey(ctx, tenantID)</code></pre>
 
   function color(r) {
     if (r.state === 'shed') return C.shed;
-    if (strat === 'prio') return [C.accent, C.high, C.wait, C.low][r.prio];
+    if (strat === 'prio') return [C.crit, C.high, C.wait, C.low][r.prio];
     return r.state === 'queue' ? C.wait : C.ok;
   }
   function draw(dt) {
@@ -568,7 +592,7 @@ ctx = shedx.WithKey(ctx, tenantID)</code></pre>
   }
   function drawLegend() {
     const items = strat === 'prio'
-      ? [['critical', C.accent], ['high', C.high], ['normal', C.wait], ['low', C.low], ['shed ×', C.shed]]
+      ? [['critical', C.crit], ['high', C.high], ['normal', C.wait], ['low', C.low], ['shed ×', C.shed]]
       : [['waiting', C.wait], ['running', C.ok], ['shed ×', C.shed]];
     $('legend').innerHTML = items.map(([t, c]) => `<li><i style="background:${c}"></i>${t}</li>`).join('');
   }

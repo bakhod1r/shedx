@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.png">
+    <img src="docs/assets/logo.png" alt="shedx" width="300">
+  </picture>
+</p>
+
 # shedx
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/bakhod1r/shedx.svg)](https://pkg.go.dev/github.com/bakhod1r/shedx)
