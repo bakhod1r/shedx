@@ -28,7 +28,7 @@ jobs:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: setup go (minimum from go.mod)
         if: matrix.go == 'min'
         uses: actions/setup-go@v5
