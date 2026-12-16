@@ -6,6 +6,8 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-16
+
 ### Added
 
 - `Shedder` interface with `Acquire`, `Done`, `Outcome` and `Stats`.
@@ -25,3 +27,6 @@ All notable changes to this project are recorded here. The format follows
 - gRPC client interceptors in `adapter/grpc`.
 - Metrics modules `adapter/prometheus` and `adapter/otel`.
 - Project page with an interactive simulator under `docs/`.
+
+[Unreleased]: https://github.com/bakhod1r/shedx/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/bakhod1r/shedx/releases/tag/v0.1.0

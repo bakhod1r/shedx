@@ -3,7 +3,7 @@ module github.com/bakhod1r/shedx/adapter/iris
 go 1.27
 
 require (
-	github.com/bakhod1r/shedx v0.0.0
+	github.com/bakhod1r/shedx v0.1.0
 	github.com/kataras/iris/v12 v12.2.12
 )
 

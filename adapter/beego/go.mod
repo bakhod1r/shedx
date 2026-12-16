@@ -3,7 +3,7 @@ module github.com/bakhod1r/shedx/adapter/beego
 go 1.27
 
 require (
-	github.com/bakhod1r/shedx v0.0.0
+	github.com/bakhod1r/shedx v0.1.0
 	github.com/beego/beego/v2 v2.3.10
 )
 

@@ -51,14 +51,16 @@ go test -race -count=1 ./...
 
 ## Releasing (maintainers)
 
+Every module is released with the same version number.
+
 1. Move the `Unreleased` entries in `CHANGELOG.md` under the new version.
-2. Tag the core: `vX.Y.Z`.
-3. In each adapter `go.mod`, set `require github.com/bakhod1r/shedx vX.Y.Z`
-   and remove the `replace` line; run `go mod tidy`.
-4. Tag each adapter with its directory prefix, for example
-   `adapter/gin/vX.Y.Z`.
-5. Restore the `replace` lines on the main branch for development if you
-   prefer to work against the local core.
+2. In each adapter `go.mod`, set `require github.com/bakhod1r/shedx vX.Y.Z`.
+   Keep the `replace` line: Go ignores it when the adapter is used as a
+   dependency, and it keeps development and CI building against the local
+   core.
+3. Commit, then tag that commit `vX.Y.Z` for the core and
+   `adapter/<name>/vX.Y.Z` for each adapter, and push the tags.
+4. Publish a GitHub release for `vX.Y.Z` with the changelog section.
 
 ## License
 

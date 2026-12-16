@@ -26,4 +26,4 @@ Note: Beego recovers controller panics inside the chain, so they surface as a 50
 
 ## Release note
 
-The `replace` line in `go.mod` is for development inside this repository. For a release, tag the core (`v0.x.y`), set the `require` to that version, drop the `replace`, and tag this module as `adapter/beego/v0.x.y`.
+The `replace` line in `go.mod` points at the core in this repository for development. Go ignores it when you import this module, so you get the released core version named in `require`.

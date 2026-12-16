@@ -3,7 +3,7 @@ module github.com/bakhod1r/shedx/adapter/fiber
 go 1.27
 
 require (
-	github.com/bakhod1r/shedx v0.0.0
+	github.com/bakhod1r/shedx v0.1.0
 	github.com/gofiber/fiber/v3 v3.8.0
 )
 
